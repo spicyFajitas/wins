@@ -28,7 +28,13 @@ jobs:
           trap 'docker logs wins' ERR
           curl -fsS --retry 15 --retry-all-errors --retry-delay 1 --max-time 2 \
             -o /dev/null http://127.0.0.1:3000/healthz
-          curl -fsS --max-time 5 -u wins:ci-only http://127.0.0.1:3000/api
+          base=http://127.0.0.1:3000
+          curl -fsS "$base/" | grep -q 'data-mode="guest"'
+          for method in GET POST; do
+            test "$(curl -sS -o /dev/null -w '%{http_code}' -X "$method" "$base/api")" = 401
+          done
+          curl -fsS -u wins:ci-only "$base/" | grep -q 'data-mode="private"'
+          curl -fsS --max-time 5 -u wins:ci-only "$base/api"
           docker exec wins node --no-warnings backup.js > "$RUNNER_TEMP/check.sqlite"
           test -s "$RUNNER_TEMP/check.sqlite"
       - name: Publish to GHCR

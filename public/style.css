@@ -64,6 +64,28 @@ a:hover,
 #list button:hover {
   background: #eff5e4;
 }
+#demo:not([hidden]) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 -10px;
+  padding: 9px 10px 9px 16px;
+  background: #e1efd9;
+  border-radius: 15px;
+  font-size: 14px;
+}
+#demo b {
+  display: inline;
+  font-size: inherit;
+}
+#demo a {
+  flex-shrink: 0;
+  padding: 8px 16px;
+}
+body[data-mode="local"] #demo a {
+  display: none;
+}
 nav {
   background: #e9eee6;
   margin: 24px 0 18px;

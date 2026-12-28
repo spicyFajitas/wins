@@ -5,7 +5,7 @@ Personal daily and weekly checklists. Requires Node.js 24 or newer. No dependenc
 ## Preview
 
 Run `npm run demo` and open http://127.0.0.1:3000. Set PORT to change the port.
-The demo uses sample tasks in memory and resets when you stop it with Ctrl+C.
+Each tab has its own sample tasks. Refresh to reset them.
 Run `npm test` for recurrence, date validation and SQLite snapshot tests.
 
 Day shows tasks for one calendar date. Week shows one checkbox per weekly
@@ -17,8 +17,13 @@ each week its date range touches. Deleting a task also deletes its checkmarks.
 ## Hosting
 
 Use a single instance behind HTTPS. The production server listens on port
-3000 and requires HTTP Basic authentication with username `wins` and a long
-random password supplied via `WINS_PASSWORD`. All sessions share one checklist.
+3000. Visitors get an interactive demo that runs entirely in the browser.
+Demo edits disappear on refresh or sign-in. The local preview omits sign-in.
+
+Select **Sign in** to access the shared private checklist. The browser prompts
+for HTTP Basic credentials with username `wins` and a long random password
+supplied via `WINS_PASSWORD`. The browser may remember these credentials.
+Use a private window to preview the guest experience while signed in.
 The container needs a writable /data volume for UID 1000. WINS_DB defaults to
 /data/wins.sqlite in Docker and wins.sqlite when running npm start directly.
 

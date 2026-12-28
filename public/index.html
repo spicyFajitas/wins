@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
   </head>
-  <body>
+  <body data-mode="{{mode}}">
     <main>
       <header>
         <strong
@@ -35,6 +35,10 @@
           >Watch video</a
         >
       </header>
+      <aside id="demo" hidden>
+        <div><b>Demo</b> · Changes reset on refresh.</div>
+        <a class="primary" href="/login">Sign in</a>
+      </aside>
       <nav>
         <button data-tab="daily">Day</button
         ><button data-tab="weekly">Week</button

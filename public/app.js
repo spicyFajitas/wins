@@ -1,5 +1,9 @@
 import { today, weekStart, shift, active } from "./calendar.js";
+import { createDemo } from "./demo.js";
 const $ = (s) => document.querySelector(s);
+const demo =
+  document.body.dataset.mode === "private" ? null : createDemo(today());
+$("#demo").hidden = !demo;
 const create = $("#create");
 const fields = create.elements;
 let selected = today(),
@@ -66,20 +70,23 @@ function sync(input) {
   pending = pending.then(() => request(input));
   return pending;
 }
+async function privateRequest(input) {
+  const response = await fetch(
+    "/api",
+    input
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+        }
+      : {},
+  );
+  if (!response.ok) throw Error();
+  return response.json();
+}
 async function request(input) {
   try {
-    const response = await fetch(
-      "/api",
-      input
-        ? {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(input),
-          }
-        : {},
-    );
-    if (!response.ok) throw Error();
-    const state = await response.json();
+    const state = demo ? demo(input) : await privateRequest(input);
     tasks = state.tasks;
     checks = new Set(state.checks.map((c) => c.task + "/" + c.day));
     $("#error").hidden = true;

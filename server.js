@@ -2,7 +2,6 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { timingSafeEqual } from "node:crypto";
 import { store } from "./store.js";
-import { today, shift } from "./public/calendar.js";
 const demo = process.argv.includes("--demo");
 const password = process.env.WINS_PASSWORD;
 if (!demo && (!password || password === "CHANGE_ME"))
@@ -10,32 +9,10 @@ if (!demo && (!password || password === "CHANGE_ME"))
 const auth = Buffer.from(
   "Basic " + Buffer.from("wins:" + password).toString("base64"),
 );
-const db = store(demo ? ":memory:" : process.env.WINS_DB || "wins.sqlite");
-if (demo) {
-  const day = today();
-  for (const [i, title] of [
-    "Drink a glass of water",
-    "Walk outside for 20 minutes",
-    "Read 10 pages",
-    "Stretch before bed",
-    "Write a journal entry",
-    "Meal prep for 3–4 days",
-    "Plan next week",
-    "Call family",
-  ].entries()) {
-    db.change({
-      action: "add",
-      title,
-      period: i < 5 ? "daily" : "weekly",
-      start: shift(day, -12),
-      end: "",
-    });
-    if ([0, 1, 5].includes(i))
-      db.change({ action: "check", id: i + 1, day, done: true });
-  }
-}
+const db = demo ? null : store(process.env.WINS_DB || "wins.sqlite");
+const page = readFileSync("public/index.html", "utf8");
 const files = new Map([
-  ["/", "text/html"],
+  ["/demo.js", "text/javascript"],
   ["/style.css", "text/css"],
   ["/app.js", "text/javascript"],
   ["/calendar.js", "text/javascript"],
@@ -60,17 +37,27 @@ createServer(async (req, res) => {
         !["localhost:" + port, "127.0.0.1:" + port].includes(req.headers.host)
       )
         return send(403);
-    } else {
-      const given = Buffer.from(req.headers.authorization || "");
-      if (auth.length !== given.length || !timingSafeEqual(auth, given)) {
+    }
+    const given = Buffer.from(req.headers.authorization || "");
+    const signedIn =
+      !demo && auth.length === given.length && timingSafeEqual(auth, given);
+    if (req.url === "/") {
+      const mode = signedIn ? "private" : demo ? "local" : "guest";
+      return send(200, page.replace("{{mode}}", mode), "text/html");
+    }
+    if (req.url === "/login" || req.url === "/api") {
+      if (demo) return send(404);
+      if (!signedIn) {
         res.setHeader(
           "WWW-Authenticate",
           'Basic realm="Wins", charset="UTF-8"',
         );
-        return send(401);
+        return send(401, "Sign-in cancelled. Go back to the demo.");
       }
-    }
-    if (req.url === "/api") {
+      if (req.url === "/login") {
+        res.setHeader("Location", "/");
+        return send(303);
+      }
       if (req.method === "POST") {
         if (
           req.headers["content-type"] !== "application/json" ||
@@ -90,7 +77,7 @@ createServer(async (req, res) => {
     if (files.has(req.url))
       return send(
         200,
-        readFileSync("public" + (req.url === "/" ? "/index.html" : req.url)),
+        readFileSync("public" + req.url),
         files.get(req.url),
       );
     send(404);
