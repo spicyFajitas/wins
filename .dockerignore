@@ -1,0 +1,6 @@
+*
+!public/
+!package.json
+!server.js
+!store.js
+!backup.js

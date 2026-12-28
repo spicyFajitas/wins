@@ -1,0 +1,13 @@
+{
+  "name": "wins",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "demo": "node server.js --demo",
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}

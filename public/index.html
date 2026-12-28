@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wins</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong
+          ><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+            <path
+              fill="#bbdf70"
+              d="M20 0l5 6 8-1 1 8 6 7-6 6-1 8-8-1-5 7-6-7-8 1-1-8-5-6 5-7 1-8 8 1Z"
+            />
+            <path
+              d="m11 20 6 6 12-13"
+              stroke="currentColor"
+              stroke-width="3.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            /></svg
+          >Wins</strong
+        >
+        <a
+          href="https://www.instagram.com/reel/Dg0GofRqinM/?evlk=NTc4MTIwNjQ2YQ=="
+          target="_blank"
+          rel="noopener noreferrer"
+          ><svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M5 3Q5 1 7 2L18 9Q19 10 18 11L7 18Q5 19 5 17Z" /></svg
+          >Watch video</a
+        >
+      </header>
+      <nav>
+        <button data-tab="daily">Day</button
+        ><button data-tab="weekly">Week</button
+        ><button data-tab="tasks">Tasks</button>
+      </nav>
+      <p id="error" role="alert" hidden>
+        Couldn’t sync your wins. Refresh and try again.
+      </p>
+      <section id="view" hidden>
+        <div class="hero">
+          <small id="period"></small>
+          <h1 id="heading"></h1>
+          <progress max="1" value="0" aria-label="Progress"></progress>
+          <div id="score" aria-live="polite"></div>
+        </div>
+        <div class="bar">
+          <button id="prev" aria-label="Previous week">‹</button>
+          <div id="dates"></div>
+          <button id="next" aria-label="Next week">›</button>
+        </div>
+        <div class="between">
+          <h2 id="label"></h2>
+          <button id="reset">Today</button>
+        </div>
+        <div id="list"></div>
+        <button id="add">＋ Add a task</button>
+      </section>
+      <section id="manage" hidden>
+        <h1>Add a task</h1>
+        <form id="create">
+          <label
+            >Task<input
+              name="title"
+              required
+              maxlength="140"
+              placeholder="What would you like to accomplish?"
+          /></label>
+          <label
+            >Repeat<select name="period">
+              <option value="daily">Every day</option>
+              <option value="weekly">Once a week</option>
+            </select></label
+          >
+          <label>Start date<input name="start" type="date" required /></label>
+          <label>End date (optional)<input name="end" type="date" /></label>
+          <button class="primary">＋ Add task</button>
+        </form>
+        <h2>My tasks</h2>
+        <div id="all"></div>
+      </section>
+    </main>
+  </body>
+</html>
