@@ -25,7 +25,10 @@ jobs:
         run: |
           docker run -d --name wins -p 127.0.0.1:3000:3000 \
             --tmpfs /data:uid=1000,gid=1000 -e WINS_PASSWORD=ci-only "$IMAGE"
-          curl --retry 5 --retry-connrefused -fsS -u wins:ci-only http://127.0.0.1:3000/api
+          trap 'docker logs wins' ERR
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 --max-time 2 \
+            -o /dev/null http://127.0.0.1:3000/healthz
+          curl -fsS --max-time 5 -u wins:ci-only http://127.0.0.1:3000/api
           docker exec wins node --no-warnings backup.js > "$RUNNER_TEMP/check.sqlite"
           test -s "$RUNNER_TEMP/check.sqlite"
       - name: Publish to GHCR
