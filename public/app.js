@@ -4,6 +4,7 @@ const $ = (s) => document.querySelector(s);
 const demo =
   document.body.dataset.mode === "private" ? null : createDemo(today());
 $("#demo").hidden = !demo;
+$("#logout").hidden = !!demo;
 const create = $("#create");
 const fields = create.elements;
 let selected = today(),
@@ -81,6 +82,7 @@ async function privateRequest(input) {
         }
       : {},
   );
+  if (response.status === 401) location.replace("/login");
   if (!response.ok) throw Error();
   return response.json();
 }

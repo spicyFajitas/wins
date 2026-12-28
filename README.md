@@ -20,9 +20,12 @@ Use a single instance behind HTTPS. The production server listens on port
 3000. Visitors get an interactive demo that runs entirely in the browser.
 Demo edits disappear on refresh or sign-in. The local preview omits sign-in.
 
-Select **Sign in** to access the shared private checklist. The browser prompts
-for HTTP Basic credentials with username `wins` and a long random password
-supplied via `WINS_PASSWORD`. The browser may remember these credentials.
+Select **Sign in** to access the shared private checklist with username `wins`
+and the long random password supplied via `WINS_PASSWORD`. For password
+managers, save the HTTPS address of your Wins site as the login URI.
+Wins sets a secure, HTTP-only cookie for 30 days. **Sign out** revokes the
+current session. Changing `WINS_PASSWORD` invalidates existing sessions.
+To keep the cookie when using DuckDuckGo's Fire Button, Fireproof the site.
 Use a private window to preview the guest experience while signed in.
 The container needs a writable /data volume for UID 1000. WINS_DB defaults to
 /data/wins.sqlite in Docker and wins.sqlite when running npm start directly.

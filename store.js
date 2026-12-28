@@ -13,6 +13,21 @@ export function store(path) {
   db.exec(
     "CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT,period TEXT,start TEXT,end TEXT); CREATE TABLE IF NOT EXISTS checks(task INTEGER REFERENCES tasks(id) ON DELETE CASCADE, day TEXT, PRIMARY KEY(task,day))",
   );
+  db.exec(
+    "CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, expires INTEGER NOT NULL)",
+  );
+  function saveSession(id, expires) {
+    db.prepare("DELETE FROM sessions WHERE expires <= ?").run(Date.now());
+    db.prepare("INSERT INTO sessions VALUES(?,?)").run(id, expires);
+  }
+  function hasSession(id) {
+    return !!db
+      .prepare("SELECT 1 FROM sessions WHERE id=? AND expires > ?")
+      .get(id, Date.now());
+  }
+  function deleteSession(id) {
+    db.prepare("DELETE FROM sessions WHERE id=?").run(id);
+  }
   function change(input) {
     const { action, title, period, start, end, id, day, done } = input ?? {};
     if (
@@ -58,5 +73,12 @@ export function store(path) {
       checks: db.prepare("SELECT * FROM checks").all(),
     };
   }
-  return { change, state, close: () => db.close() };
+  return {
+    change,
+    state,
+    saveSession,
+    hasSession,
+    deleteSession,
+    close: () => db.close(),
+  };
 }

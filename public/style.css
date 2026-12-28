@@ -235,6 +235,30 @@ label {
   font-size: 14px;
   min-width: 0;
 }
+.login {
+  max-width: 420px;
+  margin-top: 10vh;
+}
+.login form {
+  grid-template-columns: 1fr;
+  margin-bottom: 16px;
+}
+.login a {
+  width: fit-content;
+  margin: auto;
+}
+.login #error:empty,
+form[hidden] {
+  display: none;
+}
+#logout {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 20px 0 0;
+  justify-content: end;
+  grid-template-columns: auto;
+}
 label:first-child,
 .primary {
   grid-column: 1/-1;
