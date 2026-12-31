@@ -35,9 +35,9 @@ export function store(path) {
       typeof title === "string" &&
       title.trim() &&
       title.length <= 140 &&
-      ["daily", "weekly"].includes(period) &&
+      ["daily", "weekly", "once"].includes(period) &&
       date(start) &&
-      (end === "" || (date(end) && end >= start))
+      (end === "" || (period !== "once" && date(end) && end >= start))
     ) {
       db.prepare(
         "INSERT INTO tasks(title,period,start,end) VALUES(?,?,?,?)",
@@ -49,12 +49,22 @@ export function store(path) {
     if (!task) return false;
     if (action === "delete") db.prepare("DELETE FROM tasks WHERE id=?").run(id);
     else if (
+      action === "rename" &&
+      task.period === "once" &&
+      typeof title === "string" &&
+      title.trim() &&
+      title.length <= 140
+    )
+      db.prepare("UPDATE tasks SET title=? WHERE id=?").run(title.trim(), id);
+    else if (
       action === "end" &&
+      task.period !== "once" &&
       (end === "" || (date(end) && end >= task.start))
     )
       db.prepare("UPDATE tasks SET end=? WHERE id=?").run(end, id);
     else if (
       action === "check" &&
+      task.period !== "once" &&
       typeof done === "boolean" &&
       date(day) &&
       active(task, day)

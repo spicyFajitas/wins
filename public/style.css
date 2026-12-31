@@ -21,7 +21,7 @@ nav,
 .between,
 .bar,
 #dates,
-#list button,
+.checklist button,
 #all > div {
   display: flex;
   align-items: center;
@@ -61,7 +61,7 @@ a {
 }
 button:hover,
 a:hover,
-#list button:hover {
+.checklist button:hover {
   background: #eff5e4;
 }
 #demo:not([hidden]) {
@@ -183,12 +183,12 @@ h2 {
 #reset {
   padding: 5px 14px;
 }
-#list,
+.checklist,
 #all {
   display: grid;
   gap: 9px;
 }
-#list button,
+.checklist button,
 #all > div,
 form {
   border: 1px solid #e2e7de;
@@ -212,11 +212,11 @@ i {
   line-height: 21px;
   font-weight: bold;
 }
-#list [aria-pressed="true"] {
+.checklist [aria-pressed="true"] {
   color: #66796e;
   background: #f0f5eb;
 }
-#list [aria-pressed="true"] i {
+.checklist [aria-pressed="true"] i {
   background: #b9df76;
   color: #214c39;
   border-color: transparent;
@@ -311,13 +311,93 @@ span {
   #dates {
     gap: 1px;
   }
-  #list button {
+  .checklist button {
     padding: 13px;
   }
   #dates button {
     font-size: 11px;
   }
 }
-#list [aria-pressed="true"] div {
+.checklist [aria-pressed="true"] div {
   text-decoration: line-through;
+}
+
+
+#one-off {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #dbe3d8;
+}
+#one-off-score {
+  text-transform: none;
+  font-weight: 500;
+}
+#one-off-list {
+  display: grid;
+  gap: 9px;
+}
+.win-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #e2e7de;
+  border-radius: 16px;
+  background: #f0f5eb;
+  padding: 13px 14px;
+  overflow-wrap: anywhere;
+}
+.win-row i {
+  background: #b9df76;
+  color: #214c39;
+  border-color: transparent;
+  margin-right: 8px;
+}
+.win-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+.win-row button {
+  background: transparent;
+  padding: 7px;
+  font-size: 13px;
+}
+.win-row button:hover {
+  background: #e1efd9;
+}
+.win-row .win-delete {
+  color: #ac3a28;
+}
+.win-row input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+#one-off-list p {
+  margin: 3px 0;
+  color: #67796a;
+  font-size: 14px;
+}
+#one-off-create {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 9px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 10px 0 0;
+}
+#one-off-create input {
+  margin: 0;
+}
+#one-off-create .primary {
+  grid-column: auto;
+}
+#one-off-create button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+.checklist p {
+  margin: 3px 0;
+  color: #67796a;
+  font-size: 14px;
 }

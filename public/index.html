@@ -51,8 +51,20 @@
           <h2 id="label"></h2>
           <button id="reset">Today</button>
         </div>
-        <div id="list"></div>
+        <div id="list" class="checklist"></div>
         <button id="add">＋ Add a task</button>
+        <section id="one-off" hidden>
+          <div class="between">
+            <h2>One-off wins</h2>
+            <span id="one-off-score" aria-live="polite"></span>
+          </div>
+          <div id="one-off-list"></div>
+          <form id="one-off-create">
+            <input name="title" aria-label="New one-off win" required maxlength="140"
+              placeholder="What did you accomplish?" />
+            <button class="primary" type="submit">＋ Add</button>
+          </form>
+        </section>
       </section>
       <section id="manage" hidden>
         <h1>Add a task</h1>

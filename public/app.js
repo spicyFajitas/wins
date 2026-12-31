@@ -7,6 +7,7 @@ $("#demo").hidden = !demo;
 $("#logout").hidden = !!demo;
 const create = $("#create");
 const fields = create.elements;
+const oneOffCreate = $("#one-off-create");
 let selected = today(),
   tab = "daily",
   tasks = [],
@@ -57,6 +58,18 @@ for (const [id, n] of [
     render();
   };
 fields.start.onchange = () => (fields.end.min = fields.start.value);
+oneOffCreate.onsubmit = async (e) => {
+  e.preventDefault();
+  const title = oneOffCreate.elements.title;
+  if (!title.value.trim()) return;
+  const add = oneOffCreate.querySelector("button");
+  add.disabled = true;
+  const submitted = title.value;
+  if (await sync({ action: "add", title: submitted, period: "once", start: selected, end: "" })) {
+    if (title.value === submitted) title.value = "";
+  }
+  add.disabled = false;
+};
 create.onsubmit = async (e) => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(create));
@@ -102,7 +115,8 @@ async function request(input) {
 function manage() {
   const all = $("#all");
   all.replaceChildren();
-  for (const { title, id, period, start, end } of tasks) {
+  const recurring = tasks.filter((t) => t.period !== "once");
+  for (const { title, id, period, start, end } of recurring) {
     const row = element("div", "");
     const info = element("div", title);
     info.append(
@@ -135,7 +149,7 @@ function manage() {
     );
     all.append(row);
   }
-  if (!tasks.length) all.textContent = "No tasks yet.";
+  if (!recurring.length) all.textContent = "No tasks yet.";
 }
 function render() {
   for (const b of document.querySelectorAll("nav button"))
@@ -168,11 +182,22 @@ function render() {
   $("#label").textContent = weekly ? "Once this week" : "Daily checklist";
   $("#reset").hidden = current;
   $("#reset").textContent = weekly ? "This week" : "Today";
-  const list = $("#list");
+  const { total, count } = renderChecklist($("#list"), tab, day);
+  $("#one-off").hidden = weekly;
+  if (!weekly) renderOneOff(day);
+  $("progress").value = total ? count / total : 0;
+  $("#score").textContent =
+    count +
+    " of " +
+    total +
+    " complete" +
+    (total && count === total ? " · All done!" : "");
+}
+function renderChecklist(list, period, day) {
   list.replaceChildren();
   let total = 0,
     count = 0;
-  for (const task of tasks.filter((t) => t.period === tab && active(t, day))) {
+  for (const task of tasks.filter((t) => t.period === period && active(t, day))) {
     total++;
     const id = task.id,
       done = checks.has(id + "/" + day);
@@ -189,14 +214,48 @@ function render() {
     );
     list.append(row);
   }
-  if (!total) list.append(element("p", "No " + tab + " tasks scheduled."));
-  $("progress").value = total ? count / total : 0;
-  $("#score").textContent =
-    count +
-    " of " +
-    total +
-    " complete" +
-    (total && count === total ? " · All done!" : "");
+  if (!total) list.append(element("p", "No " + period + " tasks scheduled."));
+  return { total, count };
+}
+function renderOneOff(day) {
+  const list = $("#one-off-list");
+  const wins = tasks.filter((t) => t.period === "once" && active(t, day));
+  list.replaceChildren();
+  $("#one-off-score").textContent = wins.length + (wins.length === 1 ? " win" : " wins");
+  for (const { id, title } of wins) {
+    const row = element("div", "");
+    row.className = "win-row";
+    const mark = element("i", "✓");
+    mark.setAttribute("aria-hidden", "true");
+    const name = element("div", title);
+    name.className = "win-name";
+    const edit = button("Edit", () => {
+      const input = element("input", "");
+      input.value = title;
+      input.maxLength = 140;
+      input.required = true;
+      input.setAttribute("aria-label", "Edit one-off win");
+      const save = async () => {
+        if (!input.value.trim() || !input.reportValidity()) return;
+        await sync({ action: "rename", id, title: input.value });
+      };
+      input.onkeydown = (e) => {
+        if (e.key === "Enter") save();
+        if (e.key === "Escape") render();
+      };
+      row.replaceChildren(input, button("Save", save), button("Cancel", render));
+      input.focus();
+    });
+    edit.setAttribute("aria-label", "Edit " + title);
+    const remove = button("Delete", () => {
+      if (confirm("Delete “" + title + "”?")) sync({ action: "delete", id });
+    });
+    remove.setAttribute("aria-label", "Delete " + title);
+    remove.className = "win-delete";
+    row.append(mark, name, edit, remove);
+    list.append(row);
+  }
+  if (!wins.length) list.append(element("p", "No one-off wins logged yet."));
 }
 window.onfocus = () => {
   if (tab !== "tasks") sync();

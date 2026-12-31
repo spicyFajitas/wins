@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { store } from "./store.js";
+import { active } from "./public/calendar.js";
 
 const task = {
   action: "add",
@@ -58,6 +59,7 @@ test("restore a snapshot taken while the database is open", (t) => {
   const db = store(path);
   db.change(task);
   db.change(mark(task.start));
+  db.change({ ...task, period: "once", title: "Finished a project", end: "" });
   const snapshot = execFileSync(
     process.execPath,
     ["--no-warnings", "backup.js"],
@@ -67,5 +69,27 @@ test("restore a snapshot taken while the database is open", (t) => {
   const restored = store(dir + "/restore.sqlite");
   assert.deepEqual(restored.state(), db.state());
   restored.close();
+  db.close();
+});
+test("one-off wins log completed achievements for one date", () => {
+  const db = store(":memory:");
+  const once = { ...task, period: "once", end: "" };
+  assert.ok(!db.change({ ...once, end: task.end }));
+  assert.ok(db.change(once));
+  assert.ok(active(db.state().tasks[0], once.start));
+  assert.ok(!active(db.state().tasks[0], "2026-12-30"));
+  assert.ok(!active(db.state().tasks[0], "2027-01-01"));
+  assert.ok(!db.change(mark(once.start)));
+  assert.ok(!db.change({ ...mark(once.start), done: false }));
+  assert.ok(!db.change({ action: "end", id: 1, end: task.end }));
+  assert.ok(!db.change({ action: "rename", id: 1, title: " " }));
+  assert.ok(!db.change({ action: "rename", id: 1, title: "x".repeat(141) }));
+  assert.ok(db.change({ action: "rename", id: 1, title: " Finished reading " }));
+  assert.equal(db.state().tasks[0].title, "Finished reading");
+  assert.equal(db.state().checks.length, 0);
+  assert.ok(db.change(task));
+  assert.ok(!db.change({ action: "rename", id: 2, title: "New recurring task" }));
+  assert.ok(db.change({ action: "delete", id: 1 }));
+  assert.equal(db.state().tasks.length, 1);
   db.close();
 });

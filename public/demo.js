@@ -1,4 +1,4 @@
-import { shift, weekStart } from "./calendar.js";
+import { active, shift, weekStart } from "./calendar.js";
 
 export function createDemo(day) {
   const tasks = [
@@ -17,6 +17,10 @@ export function createDemo(day) {
     start: shift(day, -12),
     end: "",
   }));
+  tasks.push(
+    { id: 9, title: "Picked up a package", period: "once", start: day, end: "" },
+    { id: 10, title: "Scheduled an oil change", period: "once", start: day, end: "" },
+  );
   let nextId = tasks.length + 1;
   const state = {
     tasks,
@@ -31,7 +35,8 @@ export function createDemo(day) {
     if (!input) return state;
     const { action, id, title, start, end, period, day, done } = input;
     if (action === "add") {
-      if (!title.trim()) throw Error("Empty task");
+      if (!title.trim() || (period === "once" && end !== ""))
+        throw Error("Invalid task");
       state.tasks.push({
         id: nextId++,
         title: title.trim(),
@@ -42,11 +47,21 @@ export function createDemo(day) {
     } else if (action === "delete") {
       state.tasks = state.tasks.filter((t) => t.id !== id);
       state.checks = state.checks.filter((c) => c.task !== id);
+    } else if (action === "rename") {
+      const task = state.tasks.find((t) => t.id === id);
+      if (!task || task.period !== "once" || typeof title !== "string" ||
+          !title.trim() || title.length > 140) throw Error("Invalid win title");
+      task.title = title.trim();
     } else if (action === "end") {
-      state.tasks.find((t) => t.id === id).end = end;
+      const task = state.tasks.find((t) => t.id === id);
+      if (!task || task.period === "once") throw Error("Invalid end date");
+      task.end = end;
     } else if (action === "check") {
-      state.checks = state.checks.filter((c) => c.task !== id || c.day !== day);
-      if (done) state.checks.push({ task: id, day });
+      const task = state.tasks.find((t) => t.id === id);
+      if (!task || task.period === "once" || !active(task, day)) throw Error("Invalid check date");
+      const checkDay = task.period === "weekly" ? weekStart(day) : day;
+      state.checks = state.checks.filter((c) => c.task !== id || c.day !== checkDay);
+      if (done) state.checks.push({ task: id, day: checkDay });
     }
     return state;
   };

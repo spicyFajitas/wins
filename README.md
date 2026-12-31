@@ -12,7 +12,11 @@ Day shows tasks for one calendar date. Week shows one checkbox per weekly
 task for the Sunday–Saturday period. Select a date to open that day. Dates follow
 the browser's local calendar. Tasks lets you add a task or change its inclusive
 end date. Leave the end blank for ongoing tasks. A weekly task appears in
-each week its date range touches. Deleting a task also deletes its checkmarks.
+each week its date range touches. Log accomplishments directly in One-off
+wins below the daily checklist. They are already completed when added, stay
+on their selected date, and can be edited or deleted from Day. They are
+counted separately from recurring tasks. Deleting a recurring task also
+deletes its checkmarks.
 
 ## Hosting
 
