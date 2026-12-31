@@ -58,6 +58,11 @@ const files = new Map([
   ["/app.js", "text/javascript"],
   ["/calendar.js", "text/javascript"],
   ["/hills.svg", "image/svg+xml"],
+  ["/icon.svg", "image/svg+xml"],
+  ["/apple-touch-icon.png", "image/png"],
+  ["/icon-192.png", "image/png"],
+  ["/icon-512.png", "image/png"],
+  ["/manifest.webmanifest", "application/manifest+json"],
 ]);
 const port = Number(process.env.PORT || 3000);
 const host = demo ? "127.0.0.1" : "0.0.0.0";
